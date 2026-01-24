@@ -1,19 +1,28 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
 int main(int argc, char *argv[]) {
-  while (1) {
-      // Flush after every printf
-      setbuf(stdout, NULL);
+    // Flush after every printf
+    setbuf(stdout, NULL);
 
-      printf("$ ");
+    while (true) {
+        printf("$ ");
 
-      char command[1024];
-      fgets(command, sizeof(command), stdin);
-      command[strcspn(command, "\n")] = '\0';
+        char command[1024];
+        char *input_ret = fgets(command, sizeof(command), stdin);
+        if (input_ret == NULL) {
+            break;
+        }
 
-      printf("%s: command not found\n", command);
-  }
+        command[strcspn(command, "\n")] = '\0';
 
-  return 0;
+        if (strcmp(command, "exit") == 0) {
+            break;
+        }
+
+        printf("%s: command not found\n", command);
+    }
+
+    return 0;
 }
