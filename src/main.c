@@ -15,13 +15,28 @@ int main(int argc, char *argv[]) {
             break;
         }
 
+        bool command_found = false;
+
         command[strcspn(command, "\n")] = '\0';
 
+        // exit builtin
         if (strcmp(command, "exit") == 0) {
+            command_found = true;
             break;
         }
 
-        printf("%s: command not found\n", command);
+        // echo builtin
+        if (strncmp(command, "echo ", 5) == 0) {
+            command_found = true;
+            printf("%s\n", &command[5]);
+        } else if (strcmp(command, "echo") == 0) {
+            command_found = true;
+            printf("\n");
+        }
+
+        if (command_found == false) {
+            printf("%s: command not found\n", command);
+        }
     }
 
     return 0;
