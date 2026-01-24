@@ -2,16 +2,18 @@
 #include <string.h>
 
 int main(int argc, char *argv[]) {
-  // Flush after every printf
-  setbuf(stdout, NULL);
+  while (1) {
+      // Flush after every printf
+      setbuf(stdout, NULL);
 
-  printf("$ ");
+      printf("$ ");
 
-  char command[1024];
-  fgets(command, sizeof(command), stdin);
-  command[strcspn(command, "\n")] = '\0';
+      char command[1024];
+      fgets(command, sizeof(command), stdin);
+      command[strcspn(command, "\n")] = '\0';
 
-  printf("%s: command not found\n", command);
+      printf("%s: command not found\n", command);
+  }
 
   return 0;
 }
