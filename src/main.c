@@ -1,6 +1,17 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <unistd.h>
+#include <limits.h>
+
+#ifdef _WIN32
+    #define PATH_SEP "\\"
+    #define PATH_LIST_SEP ";"
+#else
+    #define PATH_SEP "/"
+    #define PATH_LIST_SEP ":"
+#endif
 
 typedef enum {
     STATUS_SUCCESS,
@@ -16,6 +27,7 @@ typedef enum {
 typedef struct {
     char *name;
     char *args;
+    char path[PATH_MAX];
     bool is_valid;
     command_type type;
 } command;
@@ -32,6 +44,34 @@ bool is_builtin(char *command_name) {
         if (strcmp(command_name, BUILTIN_COMMANDS[i]) == 0) {
             return true;
         }
+    }
+
+    return false;
+}
+
+bool is_exec(command *input_command) {
+    char *path_env = getenv("PATH");
+    if (path_env == NULL) {
+        return false;
+    }
+
+    char path[PATH_MAX];
+    strncpy(path, path_env, PATH_MAX - 1);
+    path[PATH_MAX - 1] = '\0';
+
+    char *path_ptr = (char *)&path;
+    char *command_path = strsep(&path_ptr, PATH_LIST_SEP);
+    while (command_path != NULL) {
+        if (*command_path != '\0') {
+            char full_path[PATH_MAX];
+            snprintf(full_path, PATH_MAX, "%s%s%s", command_path, PATH_SEP, input_command->name);
+            if (access(full_path, X_OK) == 0) {
+                strncpy(input_command->path, full_path, PATH_MAX - 1);
+                input_command->path[PATH_MAX - 1] = '\0';
+                return true;
+            }
+        }
+        command_path = strsep(&path_ptr, PATH_LIST_SEP);
     }
 
     return false;
@@ -58,6 +98,9 @@ return_status create_command(char *input, command *input_command) {
     if (is_builtin(input_command->name)) {
         input_command->is_valid = true;
         input_command->type = BUILTIN;
+    } else if (is_exec(input_command)) {
+        input_command->is_valid = true;
+        input_command->type = EXEC;
     }
 
     return STATUS_SUCCESS;
@@ -106,8 +149,16 @@ int main(int argc, char *argv[]) {
                 printf(": not found\n");
             } else if (is_builtin(input_command.args)) {
                 printf("%s is a shell builtin\n", input_command.args);
+            } else if (input_command.type == EXEC) {
+                printf("%s is %s\n", input_command.name, input_command.path);
             } else {
-                printf("%s: not found\n", input_command.args);
+                command temp_cmd;
+                temp_cmd.name = input_command.args;
+                if (is_exec(&temp_cmd)) {
+                    printf("%s is %s\n", temp_cmd.name, temp_cmd.path);
+                } else {
+                    printf("%s: not found\n", input_command.args);
+                }
             }
         }
 
