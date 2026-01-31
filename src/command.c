@@ -4,9 +4,8 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include "command.h"
+#include "builtins.h"
 #include "utils.h"
-
-const char* const BUILTIN_COMMANDS[] = {"exit", "echo", "type"};
 
 return_status parse_command(char *input, command *input_command) {
     if (input == NULL || input_command == NULL) {
@@ -42,8 +41,8 @@ bool is_builtin(const char *command_name) {
         return false;
     }
 
-    for (int i = 0; i < ARRAY_SIZE(BUILTIN_COMMANDS); i++) {
-        if (strcmp(command_name, BUILTIN_COMMANDS[i]) == 0) {
+    for (int i = 0; i < BUILTIN_COMMANDS_COUNT; i++) {
+        if (strcmp(command_name, BUILTIN_COMMANDS[i].name) == 0) {
             return true;
         }
     }

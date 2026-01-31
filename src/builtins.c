@@ -2,6 +2,28 @@
 #include <stdio.h>
 #include "builtins.h"
 
+#ifdef _WIN32
+    #include <windows.h>
+    #include <direct.h>
+    #ifndef PATH_MAX
+        #define PATH_MAX MAX_PATH
+    #endif
+    #define getcwd _getcwd
+#else
+    #include <limits.h>
+    #include <unistd.h>
+    #ifndef PATH_MAX
+        #define PATH_MAX 4096
+    #endif
+#endif
+
+const builtint_entry BUILTIN_COMMANDS[] = {
+    {"echo", builtin_echo},
+    {"type", builtin_type},
+    {"pwd", builtin_pwd}
+};
+const int BUILTIN_COMMANDS_COUNT = sizeof(BUILTIN_COMMANDS) / sizeof(BUILTIN_COMMANDS[0]);
+
 void builtin_echo(const command *cmd) {
     if (cmd->args == NULL) {
         printf("\n");
@@ -27,3 +49,13 @@ void builtin_type(const command *cmd) {
         }
     }
 }
+
+void builtin_pwd(const command *cmd) {
+    char cwd[PATH_MAX];
+    if (getcwd(cwd, sizeof(cwd)) == NULL) {
+        perror("getcwd");
+    }
+
+    printf("%s\n", cwd);
+}
+

@@ -54,11 +54,16 @@ return_status execute_command(const command *cmd) {
         return STATUS_ERROR;
     }
 
-    if (strcmp(cmd->name, "echo") == 0) {
-        builtin_echo(cmd);
-    } else if (strcmp(cmd->name, "type") == 0) {
-        builtin_type(cmd);
-    } else if (cmd->type == EXEC) {
+    // execute builtin commands
+    for (int i = 0; i < BUILTIN_COMMANDS_COUNT; i++) {
+        if (strcmp(cmd->name, BUILTIN_COMMANDS[i].name) == 0) {
+            BUILTIN_COMMANDS[i].exec(cmd);
+            return STATUS_SUCCESS;
+        }
+    }
+
+    // execute shell command
+    if (cmd->type == EXEC) {
         execute_shell_command(cmd);
     }
 
