@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "builtins.h"
+#include "command.h"
 
 #ifdef _WIN32
     #include <windows.h>
@@ -41,19 +42,24 @@ void builtin_echo(const command *cmd) {
 void builtin_type(const command *cmd) {
     if (cmd->args == NULL) {
         printf(": not found\n");
-    } else if (is_builtin(cmd->args)) {
-        printf("%s is a shell builtin\n", cmd->args);
-    } else if (cmd->type == EXEC) {
-        printf("%s is %s\n", cmd->name, cmd->path);
-    } else {
-        command temp_cmd;
-        temp_cmd.name = cmd->args;
-        if (is_executable(&temp_cmd)) {
-            printf("%s is %s\n", temp_cmd.name, temp_cmd.path);
-        } else {
-            printf("%s: not found\n", cmd->args);
-        }
+        return;
+    } 
+
+    command temp_cmd;
+    parse_command(cmd->args, &temp_cmd);
+
+    if (temp_cmd.type == BUILTIN) {
+        printf("%s is a shell builtin\n", temp_cmd.name);
+        return;
     }
+
+    // if (is_executable(&temp_cmd)) {
+    if (temp_cmd.type == EXEC) {
+        printf("%s is %s\n", temp_cmd.name, temp_cmd.path);
+        return;
+    }
+
+    printf("%s: not found\n", cmd->args);
 }
 
 void builtin_pwd(const command *cmd) {

@@ -7,35 +7,6 @@
 #include "builtins.h"
 #include "utils.h"
 
-return_status parse_command(char *input, command *input_command) {
-    if (input == NULL || input_command == NULL) {
-        return STATUS_ERROR;
-    }
-
-    char *space = strchr(input, ' ');
-    if (space == NULL) {
-        input_command->name = input;
-        input_command->args = NULL;
-    } else {
-        *space = '\0';
-        input_command->name = input;
-        input_command->args = space + 1;
-    }
-
-    input_command->is_valid = false;
-    input_command->type = UNKNOWN;
-
-    if (is_builtin(input_command->name)) {
-        input_command->is_valid = true;
-        input_command->type = BUILTIN;
-    } else if (is_executable(input_command)) {
-        input_command->is_valid = true;
-        input_command->type = EXEC;
-    }
-
-    return STATUS_SUCCESS;
-}
-
 bool is_builtin(const char *command_name) {
     if (command_name == NULL) {
         return false;
@@ -76,5 +47,34 @@ bool is_executable(command *input_command) {
     }
 
     return false;
+}
+
+return_status parse_command(char *input, command *input_command) {
+    if (input == NULL || input_command == NULL) {
+        return STATUS_ERROR;
+    }
+
+    char *space = strchr(input, ' ');
+    if (space == NULL) {
+        input_command->name = input;
+        input_command->args = NULL;
+    } else {
+        *space = '\0';
+        input_command->name = input;
+        input_command->args = space + 1;
+    }
+
+    input_command->is_valid = false;
+    input_command->type = UNKNOWN;
+
+    if (is_builtin(input_command->name)) {
+        input_command->is_valid = true;
+        input_command->type = BUILTIN;
+    } else if (is_executable(input_command)) {
+        input_command->is_valid = true;
+        input_command->type = EXEC;
+    }
+
+    return STATUS_SUCCESS;
 }
 

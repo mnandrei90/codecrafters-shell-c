@@ -20,7 +20,5 @@ typedef struct {
 } command;
 
 return_status parse_command(char *input, command *cmd);
-bool is_builtin(const char *cmd_name);
-bool is_executable(command *cmd);
 
 #endif
