@@ -1,8 +1,5 @@
 #include <stdio.h>
 #include <string.h>
-// #include <stdbool.h>
-// #include <unistd.h>
-// #include <limits.h>
 #include "executor.h"
 #include "utils.h"
 #include "command.h"
