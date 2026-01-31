@@ -1,5 +1,6 @@
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "builtins.h"
 
 #ifdef _WIN32
@@ -18,11 +19,16 @@
 #endif
 
 const builtint_entry BUILTIN_COMMANDS[] = {
+    {"exit", builtin_exit},
     {"echo", builtin_echo},
     {"type", builtin_type},
     {"pwd", builtin_pwd}
 };
 const int BUILTIN_COMMANDS_COUNT = sizeof(BUILTIN_COMMANDS) / sizeof(BUILTIN_COMMANDS[0]);
+
+void builtin_exit(const command *cmd) {
+    exit(0);
+}
 
 void builtin_echo(const command *cmd) {
     if (cmd->args == NULL) {

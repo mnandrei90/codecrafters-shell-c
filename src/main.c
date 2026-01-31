@@ -24,11 +24,6 @@ int main(int argc, char *argv[]) {
             break;
         }
 
-        // exit builtin
-        if (strcmp(cmd.name, "exit") == 0) {
-            break;
-        }
-
         execute_command(&cmd);
     }
 
