@@ -76,7 +76,7 @@ void builtin_pwd(const command *cmd) {
 void builtin_cd(const command *cmd) {
     char *path = cmd->args;
 
-    if (path == NULL || *path == '\0') {
+    if (path == NULL || *path == '\0' || *path == '~') {
         path = getenv("HOME");
         if (path == NULL) {
             printf("cd: /home: No such file or directory\n");
