@@ -17,5 +17,6 @@ void builtin_exit(const command *cmd);
 void builtin_echo(const command *cmd);
 void builtin_type(const command *cmd);
 void builtin_pwd(const command *cmd);
+void builtin_cd(const command *cmd);
 
 #endif

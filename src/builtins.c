@@ -11,6 +11,7 @@
         #define PATH_MAX MAX_PATH
     #endif
     #define getcwd _getcwd
+    #define chdir _chdir
 #else
     #include <limits.h>
     #include <unistd.h>
@@ -23,7 +24,8 @@ const builtint_entry BUILTIN_COMMANDS[] = {
     {"exit", builtin_exit},
     {"echo", builtin_echo},
     {"type", builtin_type},
-    {"pwd", builtin_pwd}
+    {"pwd", builtin_pwd},
+    {"cd", builtin_cd}
 };
 const int BUILTIN_COMMANDS_COUNT = sizeof(BUILTIN_COMMANDS) / sizeof(BUILTIN_COMMANDS[0]);
 
@@ -69,5 +71,22 @@ void builtin_pwd(const command *cmd) {
     }
 
     printf("%s\n", cwd);
+}
+
+void builtin_cd(const command *cmd) {
+    char *path = cmd->args;
+
+    if (path == NULL || *path == '\0') {
+        path = getenv("HOME");
+        if (path == NULL) {
+            printf("cd: /home: No such file or directory\n");
+        }
+    }
+
+    if (chdir(path) == 0) {
+        printf("%s\n", path);
+    } else {
+        printf("cd: %s: No such file or directory\n", path);
+    }
 }
 
