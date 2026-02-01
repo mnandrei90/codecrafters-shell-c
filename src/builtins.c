@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "builtins.h"
 #include "command.h"
 
@@ -37,31 +38,34 @@ void builtin_echo(const command *cmd) {
     if (cmd->args == NULL) {
         printf("\n");
     } else {
-        printf("%s\n", cmd->args);
+        printf("%s", cmd->args[0]);
+        for (int i = 1; i < cmd->argc; i++) {
+            printf(" %s", cmd->args[i]);
+        }
+        printf("\n");
     }
 }
 
 void builtin_type(const command *cmd) {
-    if (cmd->args == NULL) {
+    if (cmd->args == NULL || cmd->argc < 2) {
         printf(": not found\n");
         return;
     } 
 
-    command temp_cmd;
-    parse_command(cmd->args, &temp_cmd);
+    command temp_cmd = {0};
+    temp_cmd.name = cmd->args[1];
 
-    if (temp_cmd.type == BUILTIN) {
+    if (is_builtin(temp_cmd.name)) {
         printf("%s is a shell builtin\n", temp_cmd.name);
         return;
     }
 
-    // if (is_executable(&temp_cmd)) {
-    if (temp_cmd.type == EXEC) {
+    if (is_executable(&temp_cmd)) {
         printf("%s is %s\n", temp_cmd.name, temp_cmd.path);
         return;
     }
 
-    printf("%s: not found\n", cmd->args);
+    printf("%s: not found\n", cmd->args[1]);
 }
 
 void builtin_pwd(const command *cmd) {
@@ -74,7 +78,7 @@ void builtin_pwd(const command *cmd) {
 }
 
 void builtin_cd(const command *cmd) {
-    char *path = cmd->args;
+    char *path = cmd->args[0];
 
     if (path == NULL || *path == '\0' || *path == '~') {
         path = getenv("HOME");

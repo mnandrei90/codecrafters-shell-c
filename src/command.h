@@ -13,12 +13,15 @@ typedef enum {
 
 typedef struct {
     char *name;
-    char *args;
+    char **args;
+    int argc;
     char path[PATH_MAX];
     bool is_valid;
     command_type type;
 } command;
 
+bool is_builtin(const char *command_name);
+bool is_executable(command *input_command);
 return_status parse_command(char *input, command *cmd);
 
 #endif

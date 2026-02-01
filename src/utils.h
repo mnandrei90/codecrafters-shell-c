@@ -10,6 +10,7 @@
 #endif
 
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof(arr)[0])
+#define MAX_ARGS 4096
 
 typedef enum {
     STATUS_SUCCESS,

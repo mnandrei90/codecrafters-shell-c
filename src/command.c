@@ -31,7 +31,7 @@ bool is_executable(command *input_command) {
     strncpy(path, path_env, PATH_MAX - 1);
     path[PATH_MAX - 1] = '\0';
 
-    char *path_ptr = (char *)&path;
+    char *path_ptr = path;
     char *command_path = strsep(&path_ptr, PATH_LIST_SEP);
     while (command_path != NULL) {
         if (*command_path != '\0') {
@@ -49,21 +49,71 @@ bool is_executable(command *input_command) {
     return false;
 }
 
+char **parse_args(char *input_args, int *argc) {
+    if (input_args == NULL) {
+        return NULL;
+    }
+
+    char **argsv = malloc(MAX_ARGS * sizeof(char*));
+    if (argsv == NULL) {
+        perror("malloc");
+        *argc = 0;
+        return NULL;
+    }
+
+    *argc = 0;
+    bool in_quotes = false;
+    char *token_start = NULL;
+
+    for (char *p = input_args; *p != '\0'; p++) {
+        if (*p == '\'') {
+            if (!in_quotes) {
+                in_quotes = true;
+                token_start = p + 1; // start after quote
+            } else {
+                in_quotes = false;
+                *p = '\0'; // terminate token
+                if (*argc < MAX_ARGS - 1) {
+                    argsv[(*argc)++] = token_start;
+                }
+                token_start = NULL;
+            }
+        } else if (*p == ' ' && !in_quotes){
+            if (token_start != NULL) {
+                *p = '\0';
+                if (*argc < MAX_ARGS - 1) {
+                    argsv[(*argc)++] = token_start;
+                }
+                token_start = NULL;
+            }
+        } else if (token_start == NULL && *p != ' ') {
+            token_start = p;
+        }
+    }
+    
+    // handle last token
+    if (token_start != NULL && !in_quotes && *argc < MAX_ARGS - 1) {
+        argsv[(*argc)++] = token_start;
+    }
+
+    argsv[*argc] = NULL;
+    return argsv;
+}
+
 return_status parse_command(char *input, command *input_command) {
     if (input == NULL || input_command == NULL) {
         return STATUS_ERROR;
     }
 
-    char *space = strchr(input, ' ');
-    if (space == NULL) {
-        input_command->name = input;
-        input_command->args = NULL;
-    } else {
-        *space = '\0';
-        input_command->name = input;
-        input_command->args = space + 1;
+    int argc = 0;
+    char **input_args = parse_args(input, &argc);
+    if (input_args == NULL || argc == 0) {
+        return STATUS_ERROR;
     }
 
+    input_command->name = input_args[0];
+    input_command->args = input_args;
+    input_command->argc = argc;
     input_command->is_valid = false;
     input_command->type = UNKNOWN;
 

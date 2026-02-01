@@ -7,24 +7,22 @@
 #include "command.h"
 #include "utils.h"
 
-#define MAX_ARGS 4096
-
 return_status execute_shell_command(const command *cmd) {
-    char *args[MAX_ARGS];
-    int argc = 0;
-    args[argc++] = cmd->name;
-
-    if (cmd->args != NULL) {
-        char *args_copy = cmd->args;
-        char *token;
-        while ((token = strsep(&args_copy, " ")) != NULL && argc < MAX_ARGS - 1) {
-            if (*token != '\0') {
-                args[argc++] = token;
-            }
-        }
-    }
-
-    args[argc] = NULL;
+    // char *args[MAX_ARGS];
+    // int argc = 0;
+    // args[argc++] = cmd->name;
+    //
+    // if (cmd->args != NULL) {
+    //     char *args_copy = cmd->args;
+    //     char *token;
+    //     while ((token = strsep(&args_copy, " ")) != NULL && argc < MAX_ARGS - 1) {
+    //         if (*token != '\0') {
+    //             args[argc++] = token;
+    //         }
+    //     }
+    // }
+    //
+    // args[argc] = NULL;
 
     pid_t pid = fork();
     if (pid == -1) {
@@ -34,7 +32,8 @@ return_status execute_shell_command(const command *cmd) {
 
     if (pid == 0) {
         // child process
-        execvp(args[0], args);
+        // execvp(args[0], args);
+        execvp(cmd->args[0], cmd->args);
 
         perror("execvp");
         exit(1);
