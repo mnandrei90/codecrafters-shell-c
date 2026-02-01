@@ -83,9 +83,7 @@ void builtin_cd(const command *cmd) {
         }
     }
 
-    if (chdir(path) == 0) {
-        printf("%s\n", path);
-    } else {
+    if (chdir(path) != 0) {
         printf("cd: %s: No such file or directory\n", path);
     }
 }
