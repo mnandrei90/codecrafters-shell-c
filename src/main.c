@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include "executor.h"
 #include "utils.h"
@@ -26,10 +25,7 @@ int main(int argc, char *argv[]) {
         }
 
         execute_command(&cmd);
-
-        if (cmd.args != NULL) {
-            free(cmd.args);
-        }
+        free_command(&cmd);
     }
 
     return 0;

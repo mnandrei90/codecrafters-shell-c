@@ -38,8 +38,8 @@ void builtin_echo(const command *cmd) {
     if (cmd->args == NULL) {
         printf("\n");
     } else {
-        printf("%s", cmd->args[0]);
-        for (int i = 1; i < cmd->argc; i++) {
+        printf("%s", cmd->args[1]);
+        for (int i = 2; i < cmd->argc; i++) {
             printf(" %s", cmd->args[i]);
         }
         printf("\n");

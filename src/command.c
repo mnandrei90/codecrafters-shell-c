@@ -128,3 +128,12 @@ return_status parse_command(char *input, command *input_command) {
     return STATUS_SUCCESS;
 }
 
+void free_command(command *cmd) {
+    if (cmd == NULL) {
+        return;
+    }
+
+    if (cmd->args != NULL) {
+        free(cmd->args);
+    }
+}
