@@ -65,36 +65,79 @@ char **parse_args(char *input_args, int *argc) {
     bool in_quotes = false;
     char *token_start = NULL;
 
+
+    char *token = (char*)malloc(1024 * sizeof(char));
+    if (token == NULL) {
+        perror("malloc");
+        return NULL;
+    }
+    int token_pos = 0; // position in the token
+
     for (char *p = input_args; *p != '\0'; p++) {
         if (*p == '\'') {
             if (!in_quotes) {
                 in_quotes = true;
-                token_start = p + 1; // start after quote
             } else {
                 in_quotes = false;
-                *p = '\0'; // terminate token
-                if (*argc < MAX_ARGS - 1) {
-                    argsv[(*argc)++] = token_start;
-                }
-                token_start = NULL;
             }
-        } else if (*p == ' ' && !in_quotes){
-            if (token_start != NULL) {
-                *p = '\0';
+        } else if (*p == ' ') {
+            if (!in_quotes && token_pos > 0) {
+                // if space and not in quotes save current token and start over
+                // bash separates arguments by space
+                token[token_pos++] = '\0';
                 if (*argc < MAX_ARGS - 1) {
-                    argsv[(*argc)++] = token_start;
+                    argsv[(*argc)++] = strdup(token);
                 }
-                token_start = NULL;
+                token_pos = 0;
+            } else if (in_quotes) {
+                // if in quotes we save the space
+                token[token_pos] = *p;
+                token_pos++;
             }
-        } else if (token_start == NULL && *p != ' ') {
-            token_start = p;
+        } else {
+            token[token_pos] = *p;
+            token_pos++;
         }
     }
-    
+
     // handle last token
-    if (token_start != NULL && !in_quotes && *argc < MAX_ARGS - 1) {
-        argsv[(*argc)++] = token_start;
+    if (token_pos > 0 && !in_quotes && *argc < MAX_ARGS - 1) {
+        token[token_pos++] = '\0';
+        argsv[(*argc)++] = strdup(token);
     }
+
+    free(token);
+
+    // for (char *p = input_args; *p != '\0'; p++) {
+    //     if (*p == '\'') {
+    //         if (!in_quotes) {
+    //             in_quotes = true;
+    //             token_start = p + 1; // start after quote
+    //         } else {
+    //             in_quotes = false;
+    //             *p = '\0'; // terminate token
+    //             if (*argc < MAX_ARGS - 1) {
+    //                 argsv[(*argc)++] = token_start;
+    //             }
+    //             token_start = NULL;
+    //         }
+    //     } else if (*p == ' ' && !in_quotes){
+    //         if (token_start != NULL) {
+    //             *p = '\0';
+    //             if (*argc < MAX_ARGS - 1) {
+    //                 argsv[(*argc)++] = token_start;
+    //             }
+    //             token_start = NULL;
+    //         }
+    //     } else if (token_start == NULL && *p != ' ') {
+    //         token_start = p;
+    //     }
+    // }
+
+    // // handle last token
+    // if (token_start != NULL && !in_quotes && *argc < MAX_ARGS - 1) {
+    //     argsv[(*argc)++] = token_start;
+    // }
 
     argsv[*argc] = NULL;
     return argsv;
@@ -134,6 +177,11 @@ void free_command(command *cmd) {
     }
 
     if (cmd->args != NULL) {
+        for (int i = 0; i < cmd->argc; i++) {
+            if (cmd->args[i] != NULL) {
+                free(cmd->args[i]);
+            }
+        }
         free(cmd->args);
     }
 }
