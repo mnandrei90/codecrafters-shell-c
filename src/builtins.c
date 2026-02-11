@@ -77,7 +77,7 @@ void builtin_pwd(const command *cmd) {
 }
 
 void builtin_cd(const command *cmd) {
-    char *path = cmd->args[0];
+    char *path = cmd->args[1];
 
     if (path == NULL || *path == '\0' || *path == '~') {
         path = getenv("HOME");

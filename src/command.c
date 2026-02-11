@@ -63,9 +63,6 @@ char **parse_args(char *input_args, int *argc) {
 
     *argc = 0;
     bool in_quotes = false;
-    char *token_start = NULL;
-
-
     char *token = (char*)malloc(1024 * sizeof(char));
     if (token == NULL) {
         perror("malloc");
@@ -107,37 +104,6 @@ char **parse_args(char *input_args, int *argc) {
     }
 
     free(token);
-
-    // for (char *p = input_args; *p != '\0'; p++) {
-    //     if (*p == '\'') {
-    //         if (!in_quotes) {
-    //             in_quotes = true;
-    //             token_start = p + 1; // start after quote
-    //         } else {
-    //             in_quotes = false;
-    //             *p = '\0'; // terminate token
-    //             if (*argc < MAX_ARGS - 1) {
-    //                 argsv[(*argc)++] = token_start;
-    //             }
-    //             token_start = NULL;
-    //         }
-    //     } else if (*p == ' ' && !in_quotes){
-    //         if (token_start != NULL) {
-    //             *p = '\0';
-    //             if (*argc < MAX_ARGS - 1) {
-    //                 argsv[(*argc)++] = token_start;
-    //             }
-    //             token_start = NULL;
-    //         }
-    //     } else if (token_start == NULL && *p != ' ') {
-    //         token_start = p;
-    //     }
-    // }
-
-    // // handle last token
-    // if (token_start != NULL && !in_quotes && *argc < MAX_ARGS - 1) {
-    //     argsv[(*argc)++] = token_start;
-    // }
 
     argsv[*argc] = NULL;
     return argsv;
