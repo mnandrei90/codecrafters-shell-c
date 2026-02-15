@@ -3,6 +3,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
+#include <fcntl.h>
 #include "builtins.h"
 #include "command.h"
 #include "utils.h"
@@ -16,6 +17,27 @@ return_status execute_shell_command(const command *cmd) {
 
     if (pid == 0) {
         // child process
+        if (cmd->redirect_stdout_pos > -1) {
+            // open file
+            char *out_path = cmd->args[cmd->argc - 1];
+            int fd = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+            if (fd == -1) {
+                perror("open");
+                return STATUS_ERROR;
+            }
+
+            // redirect stdout to file
+            if (dup2(fd , STDOUT_FILENO) == -1) {
+                perror("dup2");
+                close(fd);
+                return STATUS_ERROR;
+            }
+
+            close(fd); // close the file, but stdout for child process still points to file
+
+            cmd->args[cmd->redirect_stdout_pos] = NULL;
+        }
+
         execvp(cmd->args[0], cmd->args);
 
         perror("execvp");

@@ -138,6 +138,8 @@ return_status parse_command(char *input, command *input_command) {
     input_command->argc = argc;
     input_command->is_valid = false;
     input_command->type = UNKNOWN;
+    input_command->redirect_stdout_pos = -1;
+    input_command->redirect_stderr_pos = -1;
 
     if (is_builtin(input_command->name)) {
         input_command->is_valid = true;
@@ -145,6 +147,14 @@ return_status parse_command(char *input, command *input_command) {
     } else if (is_executable(input_command)) {
         input_command->is_valid = true;
         input_command->type = EXEC;
+    }
+
+    for (int i = 1; i < input_command->argc; i++) {
+        char *arg = input_command->args[i];
+        if (strcmp(arg, ">") == 0 || strcmp(arg, "1>") == 0) {
+            input_command->redirect_stdout_pos = i;
+            break;
+        }
     }
 
     return STATUS_SUCCESS;

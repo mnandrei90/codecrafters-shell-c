@@ -34,14 +34,51 @@ void builtin_exit(const command *cmd) {
 }
 
 void builtin_echo(const command *cmd) {
-    if (cmd->args == NULL) {
-        printf("\n");
-    } else {
-        printf("%s", cmd->args[1]);
-        for (int i = 2; i < cmd->argc; i++) {
-            printf(" %s", cmd->args[i]);
+    if (cmd->redirect_stdout_pos > -1) {
+        char *out_path = cmd->args[cmd->argc - 1];
+        FILE *fp = fopen(out_path, "w");
+        if (fp == NULL) {
+            perror("fopen");
+            return;
         }
-        printf("\n");
+
+        if (cmd->args == NULL) {
+            if(fprintf(fp, "\n") < 0) {
+                perror("fprintf");
+            }
+        } else {
+            bool continue_writing = true;
+            if(fprintf(fp, "%s", cmd->args[1]) < 0) {
+                perror("fprintf");
+                continue_writing = false;
+            }
+            if (continue_writing) {
+                for (int i = 2; i < cmd->redirect_stdout_pos; i++) {
+                    if(fprintf(fp, " %s", cmd->args[i]) < 0) {
+                        perror("fprintf");
+                        break;
+                    }
+                }
+                if(fprintf(fp, "\n") < 0) {
+                    perror("fprintf");
+                }
+            }
+        }
+
+        if (fclose(fp) != 0) {
+            perror("fclose");
+            return;
+        }
+    } else {
+        if (cmd->args == NULL) {
+            printf("\n");
+        } else {
+            printf("%s", cmd->args[1]);
+            for (int i = 2; i < cmd->argc; i++) {
+                printf(" %s", cmd->args[i]);
+            }
+            printf("\n");
+        }
     }
 }
 
