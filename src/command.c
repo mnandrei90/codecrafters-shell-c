@@ -64,6 +64,7 @@ char **parse_args(char *input_args, int *argc) {
     *argc = 0;
     bool in_quotes = false;
     bool in_dquotes = false;
+    bool escaped = false;
     char *token = (char*)malloc(1024 * sizeof(char));
     if (token == NULL) {
         perror("malloc");
@@ -72,19 +73,21 @@ char **parse_args(char *input_args, int *argc) {
     int token_pos = 0; // position in the token
 
     for (char *p = input_args; *p != '\0'; p++) {
-        if (*p == '\"') {
+        if (*p == '\\' && !escaped) {
+            escaped = true;
+        } else if (*p == '\"' && !escaped) {
             if (!in_dquotes) {
                 in_dquotes = true;
             } else {
                 in_dquotes = false;
             }
-        } else if (*p == '\'' && !in_dquotes) {
+        } else if (*p == '\'' && !in_dquotes && !escaped) {
             if (!in_quotes) {
                 in_quotes = true;
             } else {
                 in_quotes = false;
             }
-        } else if (*p == ' ') {
+        } else if (*p == ' ' && !escaped) {
             if (!in_dquotes && !in_quotes && token_pos > 0) {
                 // if space and not in quotes save current token and start over
                 // bash separates arguments by space
@@ -101,6 +104,7 @@ char **parse_args(char *input_args, int *argc) {
         } else {
             token[token_pos] = *p;
             token_pos++;
+            escaped = false; // at this point, if a char was escaped it should have been handled by now
         }
     }
 
@@ -110,7 +114,9 @@ char **parse_args(char *input_args, int *argc) {
         argsv[(*argc)++] = strdup(token);
     }
 
-    free(token);
+    if (token != NULL) {
+        free(token);
+    }
 
     argsv[*argc] = NULL;
     return argsv;
