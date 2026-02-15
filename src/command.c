@@ -73,9 +73,9 @@ char **parse_args(char *input_args, int *argc) {
     int token_pos = 0; // position in the token
 
     for (char *p = input_args; *p != '\0'; p++) {
-        if (*p == '\\' && !escaped) {
+        if (*p == '\\' && !escaped && !in_quotes) {
             escaped = true;
-        } else if (*p == '\"' && !escaped) {
+        } else if (*p == '\"' && !in_quotes && !escaped) {
             if (!in_dquotes) {
                 in_dquotes = true;
             } else {
