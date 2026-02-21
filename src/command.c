@@ -140,6 +140,7 @@ return_status parse_command(char *input, command *input_command) {
     input_command->type = UNKNOWN;
     input_command->redirect_stdout_pos = -1;
     input_command->redirect_stderr_pos = -1;
+    input_command->redirect_append = false;
 
     if (is_builtin(input_command->name)) {
         input_command->is_valid = true;
@@ -156,6 +157,10 @@ return_status parse_command(char *input, command *input_command) {
             break;
         } else if (strcmp(arg, ">") == 0 || strcmp(arg, "1>") == 0) {
             input_command->redirect_stdout_pos = i;
+            break;
+        } else if (strcmp(arg, ">>") == 0 || strcmp(arg, "1>>") == 0) {
+            input_command->redirect_stdout_pos = i;
+            input_command->redirect_append = true;
             break;
         }
     }

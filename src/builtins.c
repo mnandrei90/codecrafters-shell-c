@@ -40,7 +40,8 @@ void redirect_echo_stdout(const command *cmd) {
     }
 
     char *out_path = cmd->args[cmd->argc - 1];
-    FILE *fp = fopen(out_path, "w");
+    char *mode = cmd->redirect_append ? "a" : "w";
+    FILE *fp = fopen(out_path, mode);
     if (fp == NULL) {
         perror("fopen");
         return;
@@ -82,7 +83,8 @@ void redirect_echo_stderr(const command *cmd) {
     }
 
     char *out_path = cmd->args[cmd->argc - 1];
-    FILE *fp = fopen(out_path, "w");
+    char *mode = cmd->redirect_append ? "a" : "w";
+    FILE *fp = fopen(out_path, mode);
     if (fp == NULL) {
         perror("fopen");
         return;

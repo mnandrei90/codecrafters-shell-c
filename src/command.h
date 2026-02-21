@@ -20,6 +20,7 @@ typedef struct {
     command_type type;
     int redirect_stdout_pos;
     int redirect_stderr_pos;
+    bool redirect_append;
 } command;
 
 bool is_builtin(const char *command_name);

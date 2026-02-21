@@ -10,7 +10,13 @@
 
 return_status redirect_output(const command *cmd, const int redirectFileType) {
     char *out_path = cmd->args[cmd->argc - 1];
-    int fd = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    int fd = -1;
+    if (cmd->redirect_append) {
+        fd = open(out_path, O_WRONLY | O_CREAT | O_APPEND, 0644);
+    } else {
+        fd = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    }
+
     if (fd == -1) {
         perror("open");
         return STATUS_ERROR;
