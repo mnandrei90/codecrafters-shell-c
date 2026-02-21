@@ -33,7 +33,7 @@ void builtin_exit(const command *cmd) {
     exit(0);
 }
 
-void redirect_echo(const command *cmd) {
+void redirect_echo_stdout(const command *cmd) {
     int write_limit = cmd->redirect_stdout_pos;
     if (write_limit < 2) {
         return;
@@ -75,16 +75,42 @@ void redirect_echo(const command *cmd) {
     }
 }
 
+void redirect_echo_stderr(const command *cmd) {
+    int write_limit = cmd->redirect_stderr_pos;
+    if (write_limit < 2) {
+        return;
+    }
+
+    char *out_path = cmd->args[cmd->argc - 1];
+    FILE *fp = fopen(out_path, "w");
+    if (fp == NULL) {
+        perror("fopen");
+        return;
+    }
+
+    if (fclose(fp) != 0) {
+        perror("fclose");
+        return;
+    }
+
+    printf("%s", cmd->args[1]);
+    for (int i = 2; i < write_limit; i++) {
+        printf(" %s", cmd->args[i]);
+    }
+    printf("\n");
+
+}
 void builtin_echo(const command *cmd) {
     if (cmd->redirect_stdout_pos > -1) {
-        redirect_echo(cmd);
+        redirect_echo_stdout(cmd);
+    } else if (cmd->redirect_stderr_pos > -1) {
+        redirect_echo_stderr(cmd);
     } else {
         if (cmd->args == NULL) {
             printf("\n");
         } else {
-            int write_limit = cmd->redirect_stderr_pos > -1 ? cmd->redirect_stderr_pos : cmd->argc;
             printf("%s", cmd->args[1]);
-            for (int i = 2; i < write_limit; i++) {
+            for (int i = 2; i < cmd->argc; i++) {
                 printf(" %s", cmd->args[i]);
             }
             printf("\n");
