@@ -34,7 +34,7 @@ void builtin_exit(const command *cmd) {
 }
 
 void redirect_echo(const command *cmd) {
-    int write_limit = cmd->redirect_stdout_pos > -1 ? cmd->redirect_stdout_pos : cmd->redirect_stderr_pos;
+    int write_limit = cmd->redirect_stdout_pos;
     if (write_limit < 2) {
         return;
     }
@@ -76,14 +76,15 @@ void redirect_echo(const command *cmd) {
 }
 
 void builtin_echo(const command *cmd) {
-    if (cmd->redirect_stdout_pos > -1 || cmd->redirect_stderr_pos) {
+    if (cmd->redirect_stdout_pos > -1) {
         redirect_echo(cmd);
     } else {
         if (cmd->args == NULL) {
             printf("\n");
         } else {
+            int write_limit = cmd->redirect_stderr_pos > -1 ? cmd->redirect_stderr_pos : cmd->argc;
             printf("%s", cmd->args[1]);
-            for (int i = 2; i < cmd->argc; i++) {
+            for (int i = 2; i < write_limit; i++) {
                 printf(" %s", cmd->args[i]);
             }
             printf("\n");
