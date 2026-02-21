@@ -33,42 +33,51 @@ void builtin_exit(const command *cmd) {
     exit(0);
 }
 
-void builtin_echo(const command *cmd) {
-    if (cmd->redirect_stdout_pos > -1) {
-        char *out_path = cmd->args[cmd->argc - 1];
-        FILE *fp = fopen(out_path, "w");
-        if (fp == NULL) {
-            perror("fopen");
-            return;
-        }
+void redirect_echo(const command *cmd) {
+    int write_limit = cmd->redirect_stdout_pos > -1 ? cmd->redirect_stdout_pos : cmd->redirect_stderr_pos;
+    if (write_limit < 2) {
+        return;
+    }
 
-        if (cmd->args == NULL) {
+    char *out_path = cmd->args[cmd->argc - 1];
+    FILE *fp = fopen(out_path, "w");
+    if (fp == NULL) {
+        perror("fopen");
+        return;
+    }
+
+    if (cmd->args == NULL) {
+        if(fprintf(fp, "\n") < 0) {
+            perror("fprintf");
+        }
+    } else {
+        bool continue_writing = true;
+        if(fprintf(fp, "%s", cmd->args[1]) < 0) {
+            perror("fprintf");
+            continue_writing = false;
+        }
+        if (continue_writing) {
+            for (int i = 2; i < write_limit; i++) {
+                if(fprintf(fp, " %s", cmd->args[i]) < 0) {
+                    perror("fprintf");
+                    break;
+                }
+            }
             if(fprintf(fp, "\n") < 0) {
                 perror("fprintf");
             }
-        } else {
-            bool continue_writing = true;
-            if(fprintf(fp, "%s", cmd->args[1]) < 0) {
-                perror("fprintf");
-                continue_writing = false;
-            }
-            if (continue_writing) {
-                for (int i = 2; i < cmd->redirect_stdout_pos; i++) {
-                    if(fprintf(fp, " %s", cmd->args[i]) < 0) {
-                        perror("fprintf");
-                        break;
-                    }
-                }
-                if(fprintf(fp, "\n") < 0) {
-                    perror("fprintf");
-                }
-            }
         }
+    }
 
-        if (fclose(fp) != 0) {
-            perror("fclose");
-            return;
-        }
+    if (fclose(fp) != 0) {
+        perror("fclose");
+        return;
+    }
+}
+
+void builtin_echo(const command *cmd) {
+    if (cmd->redirect_stdout_pos > -1 || cmd->redirect_stderr_pos) {
+        redirect_echo(cmd);
     } else {
         if (cmd->args == NULL) {
             printf("\n");
