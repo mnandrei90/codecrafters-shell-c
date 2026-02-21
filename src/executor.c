@@ -8,6 +8,29 @@
 #include "command.h"
 #include "utils.h"
 
+return_status redirect_output(const command *cmd, const int redirectFileType) {
+    char *out_path = cmd->args[cmd->argc - 1];
+    int fd = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd == -1) {
+        perror("open");
+        return STATUS_ERROR;
+    }
+
+    // redirect stdout to file
+    if (dup2(fd , redirectFileType) == -1) {
+        perror("dup2");
+        close(fd);
+        return STATUS_ERROR;
+    }
+
+    close(fd); // close the file, but stdout for child process still points to file
+
+    const int last_pos = redirectFileType == STDOUT_FILENO ? cmd->redirect_stdout_pos : cmd->redirect_stderr_pos;
+    cmd->args[last_pos] = NULL;
+
+    return STATUS_SUCCESS;
+}
+
 return_status execute_shell_command(const command *cmd) {
     pid_t pid = fork();
     if (pid == -1) {
@@ -15,27 +38,18 @@ return_status execute_shell_command(const command *cmd) {
         return STATUS_ERROR;
     }
 
+    // child process
     if (pid == 0) {
-        // child process
         if (cmd->redirect_stdout_pos > -1) {
-            // open file
-            char *out_path = cmd->args[cmd->argc - 1];
-            int fd = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-            if (fd == -1) {
-                perror("open");
-                return STATUS_ERROR;
+            return_status status = redirect_output(cmd, STDOUT_FILENO);
+            if (status == STATUS_ERROR) {
+                return status;
             }
-
-            // redirect stdout to file
-            if (dup2(fd , STDOUT_FILENO) == -1) {
-                perror("dup2");
-                close(fd);
-                return STATUS_ERROR;
+        } else if (cmd->redirect_stderr_pos > -1)  {
+            return_status status = redirect_output(cmd, STDERR_FILENO);
+            if (status == STATUS_ERROR) {
+                return status;
             }
-
-            close(fd); // close the file, but stdout for child process still points to file
-
-            cmd->args[cmd->redirect_stdout_pos] = NULL;
         }
 
         execvp(cmd->args[0], cmd->args);

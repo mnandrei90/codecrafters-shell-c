@@ -151,7 +151,10 @@ return_status parse_command(char *input, command *input_command) {
 
     for (int i = 1; i < input_command->argc; i++) {
         char *arg = input_command->args[i];
-        if (strcmp(arg, ">") == 0 || strcmp(arg, "1>") == 0) {
+         if (strcmp(arg, "2>") == 0) {
+            input_command->redirect_stderr_pos = i;
+            break;
+        } else if (strcmp(arg, ">") == 0 || strcmp(arg, "1>") == 0) {
             input_command->redirect_stdout_pos = i;
             break;
         }
