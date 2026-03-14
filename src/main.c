@@ -13,13 +13,14 @@ int main(int argc, char *argv[]) {
 
     // config readline
     rl_attempted_completion_function = command_completion;
+    rl_bind_keyseq("\\e[A", prev_history);
+    rl_bind_keyseq("\\e[B", next_history);
 
     while (true) {
         char *input = readline("$ ");
         if (!input) {
             break;
         }
-
 
         store_input(input);
 
