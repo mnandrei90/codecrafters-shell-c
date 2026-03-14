@@ -1,17 +1,12 @@
 #ifndef HISTORY_H
 #define HISTORY_H
 
-#define MAX_HISTORY 100
+#define MAX_HISTORY 1000
+#define HISTORY_FILE ".myshell_history"
 
-typedef struct {
-    char *input[MAX_HISTORY];
-    int count;
-} history;
-
-void store_input(char *input);
-void list_history(int n);
-int prev_history(int count, int key);
-int next_history(int count, int key);
-void free_history();
+void history_init(void);
+void history_add(const char *input);
+void history_print(int n);
+void history_save(void);
 
 #endif

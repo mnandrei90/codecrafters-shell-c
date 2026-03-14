@@ -180,5 +180,5 @@ void builtin_history(const command *cmd) {
         }
     }
 
-    list_history(last_n);
+    history_print(last_n);
 }

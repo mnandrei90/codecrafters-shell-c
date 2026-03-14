@@ -1,71 +1,55 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <readline/readline.h>
+#include <readline/history.h>
 #include "history.h"
 
-static history input_history = {0};
-static int history_pointer = -1;
-
-void store_input(char *input) {
-    input_history.input[input_history.count++] = strdup(input);
-    history_pointer = -1;
+void history_init(void) {
+    using_history();
+    stifle_history(MAX_HISTORY);
+    
+    // Load history from file (ignore errors if file doesn't exist)
+    read_history(HISTORY_FILE);
 }
 
-void list_history(int n) {
-    if (input_history.count == 0 || n >= input_history.count) {
+void history_add(const char *input) {
+    if (input == NULL || *input == '\0') {
         return;
     }
-
-    int start = n < 0 ? 0 : input_history.count - n;
-    for (int i = start; i < input_history.count; i++) {
-        if (i < n) {
-            continue;
-        }
-        printf("%d  %s\n", i + 1, input_history.input[i]);
-    }
-}
-
-int prev_history(int count, int key) {
-    if (input_history.count == 0) {
-        return 0;
-    }
-
-    if (history_pointer < input_history.count - 1) {
-        history_pointer++;
-        int idx = input_history.count - history_pointer - 1;
-        rl_replace_line(input_history.input[idx], 0);
-        rl_point = rl_end;
-        rl_redisplay();
-    }
-
-    return 0;
-}
-
-int next_history(int count, int key) {
-    if (history_pointer > 0) {
-        history_pointer--;
-        int idx = input_history.count - 1 - history_pointer;
-        rl_replace_line(input_history.input[idx], 0);
-        rl_point = rl_end;
-        rl_redisplay();
-    } else if (history_pointer == 0) {
-        history_pointer = -1;
-        rl_replace_line("", 0);
-        rl_redisplay();
-    }
-
-    return 0;
-}
-
-void free_history() {
-    if (input_history.count == 0) {
+    
+    // Don't add if same as previous command
+    HIST_ENTRY *last = history_get(history_length);
+    if (last != NULL && strcmp(last->line, input) == 0) {
         return;
     }
+    
+    add_history(input);
+}
 
-    for (int i = 0; i < input_history.count; i++) {
-        if (input_history.input[i] != NULL) {
-            free(input_history.input[i]);
-        }
+void history_print(int n) {
+    HIST_ENTRY **hist_list = history_list();
+    if (hist_list == NULL) {
+        return;
     }
+    
+    int total = history_length;
+    if (total == 0) {
+        return;
+    }
+    
+    // Calculate start index
+    int start = 0;
+    if (n > 0 && n < total) {
+        start = total - n;
+    }
+    
+    // Print history entries
+    for (int i = start; i < total; i++) {
+        printf("%d  %s\n", i + 1, hist_list[i]->line);
+    }
+}
+
+void history_save(void) {
+    write_history(HISTORY_FILE);
+    history_truncate_file(HISTORY_FILE, MAX_HISTORY);
 }
