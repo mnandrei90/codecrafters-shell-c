@@ -33,6 +33,7 @@ const builtint_entry BUILTIN_COMMANDS[] = {
 const int BUILTIN_COMMANDS_COUNT = sizeof(BUILTIN_COMMANDS) / sizeof(BUILTIN_COMMANDS[0]);
 
 void builtin_exit(const command *cmd) {
+    history_save(NULL, 'w');
     exit(0);
 }
 
