@@ -155,8 +155,7 @@ return_status parse_command(char *input, command *input_command) {
          if (strcmp(arg, "2>") == 0) {
             input_command->redirect_stderr_pos = i;
             break;
-        } else 
-         if (strcmp(arg, "2>>") == 0) {
+        } else if (strcmp(arg, "2>>") == 0) {
             input_command->redirect_stderr_pos = i;
             input_command->redirect_append = true;
             break;

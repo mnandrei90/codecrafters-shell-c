@@ -3,6 +3,7 @@
 #include <string.h>
 #include <readline/readline.h>
 #include "command_completion.h"
+#include "command_pipeline.h"
 #include "executor.h"
 #include "utils.h"
 #include "command.h"
@@ -20,14 +21,12 @@ int main(int argc, char *argv[]) {
             break;
         }
 
-        command cmd;
-        if (parse_command(input, &cmd) == STATUS_ERROR) {
-            break;
-        }
+        command_pipeline pipeline;
+        init_pipeline(input, &pipeline);
 
-        execute_command(&cmd);
-        free_command(&cmd);
+        // execute_command(&cmd);
 
+        free_pipeline(&pipeline);
         free(input);
     }
 
