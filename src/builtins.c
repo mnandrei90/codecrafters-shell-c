@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "builtins.h"
 #include "command.h"
 #include "history.h"
@@ -177,6 +178,11 @@ void builtin_history(const command *cmd) {
         long val = strtol(cmd->args[1], &endptr, 10);
         if (*endptr == '\0' && val >= 0) {
             last_n = (int)val;
+        }
+
+        if (strcmp(cmd->args[1], "-r") && cmd->argc > 2) {
+            history_read(cmd->args[2]);
+            return;
         }
     }
 

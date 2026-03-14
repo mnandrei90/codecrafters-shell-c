@@ -49,6 +49,11 @@ void history_print(int n) {
     }
 }
 
+void history_read(const char *filename) {
+    // Load history from file (ignore errors if file doesn't exist)
+    read_history(filename);
+}
+
 void history_save(void) {
     write_history(HISTORY_FILE);
     history_truncate_file(HISTORY_FILE, MAX_HISTORY);
