@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "builtins.h"
 #include "command.h"
+#include "history.h"
 
 #ifdef _WIN32
     #include <windows.h>
@@ -170,5 +171,5 @@ void builtin_cd(const command *cmd) {
 }
 
 void builtin_history(const command *cmd) {
-    // TODO: implement
+    list_history();
 }

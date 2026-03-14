@@ -5,6 +5,7 @@
 #include "command_completion.h"
 #include "command_pipeline.h"
 #include "executor.h"
+#include "history.h"
 
 int main(int argc, char *argv[]) {
     // Flush after every printf
@@ -19,6 +20,9 @@ int main(int argc, char *argv[]) {
             break;
         }
 
+
+        store_input(input);
+
         command_pipeline pipeline;
         init_pipeline(input, &pipeline);
 
@@ -27,6 +31,8 @@ int main(int argc, char *argv[]) {
         free_pipeline(&pipeline);
         free(input);
     }
+
+    free_history();
 
     return 0;
 }
