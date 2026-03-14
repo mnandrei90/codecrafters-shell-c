@@ -186,10 +186,13 @@ void builtin_history(const command *cmd) {
                 return;
             }
             if (strcmp(cmd->args[1], "-w") == 0) {
-                history_save(cmd->args[2]);
+                history_save(cmd->args[2], 'w');
                 return;
             }
-        
+            if (strcmp(cmd->args[1], "-a") == 0) {
+                history_save(cmd->args[2], 'a');
+                return;
+            }
         }
     }
 

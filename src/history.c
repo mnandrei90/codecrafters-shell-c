@@ -4,6 +4,8 @@
 #include <readline/history.h>
 #include "history.h"
 
+static int inputs_added = 0;
+
 void history_init(void) {
     using_history();
     stifle_history(MAX_HISTORY);
@@ -24,6 +26,7 @@ void history_add(const char *input) {
     }
     
     add_history(input);
+    inputs_added++;
 }
 
 void history_print(int n) {
@@ -54,14 +57,24 @@ void history_read(const char *filename) {
     read_history(filename);
 }
 
-void history_save(const char *filename) {
+void history_save(const char *filename, const char mode) {
     if (filename != NULL) {
-        write_history(filename);
+        if (mode == 'w') {
+            write_history(filename);
+        } else if (mode == 'a') {
+            append_history(inputs_added, filename);
+        }
         history_truncate_file(filename, MAX_HISTORY);
+        inputs_added = 0;
 
         return;
     } 
 
-    write_history(HISTORY_FILE);
+    if (mode == 'w') {
+        write_history(HISTORY_FILE);
+    } else if (mode == 'a') {
+        append_history(inputs_added, HISTORY_FILE);
+    }
     history_truncate_file(HISTORY_FILE, MAX_HISTORY);
+    inputs_added = 0;
 }

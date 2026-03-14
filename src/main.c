@@ -36,7 +36,7 @@ int main(int argc, char *argv[]) {
     }
 
     // Save history on exit
-    history_save(NULL);
+    history_save(NULL, 'w');
 
     return 0;
 }
