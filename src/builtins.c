@@ -25,7 +25,8 @@ const builtint_entry BUILTIN_COMMANDS[] = {
     {"echo", true, builtin_echo},
     {"type", true, builtin_type},
     {"pwd", true, builtin_pwd},
-    {"cd", false, builtin_cd}
+    {"cd", false, builtin_cd},
+    {"history", true, builtin_history}
 };
 const int BUILTIN_COMMANDS_COUNT = sizeof(BUILTIN_COMMANDS) / sizeof(BUILTIN_COMMANDS[0]);
 
@@ -168,3 +169,6 @@ void builtin_cd(const command *cmd) {
     }
 }
 
+void builtin_history(const command *cmd) {
+    // TODO: implement
+}
