@@ -9,12 +9,16 @@ void store_input(char *input) {
     input_history.input[input_history.count++] = strdup(input);
 }
 
-void list_history() {
-    if (input_history.count == 0) {
+void list_history(int n) {
+    if (input_history.count == 0 || n >= input_history.count) {
         return;
     }
 
-    for (int i = 0; i < input_history.count; i++) {
+    int start = n < 0 ? 0 : input_history.count - n;
+    for (int i = start; i < input_history.count; i++) {
+        if (i < n) {
+            continue;
+        }
         printf("%d  %s\n", i + 1, input_history.input[i]);
     }
 }

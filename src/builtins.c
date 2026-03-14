@@ -171,5 +171,14 @@ void builtin_cd(const command *cmd) {
 }
 
 void builtin_history(const command *cmd) {
-    list_history();
+    int last_n = -1;
+    if (cmd->argc > 1) {
+        char *endptr;
+        long val = strtol(cmd->args[1], &endptr, 10);
+        if (*endptr == '\0' && val >= 0) {
+            last_n = (int)val;
+        }
+    }
+
+    list_history(last_n);
 }

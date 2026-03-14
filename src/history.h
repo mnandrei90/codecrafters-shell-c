@@ -9,7 +9,7 @@ typedef struct {
 } history;
 
 void store_input(char *input);
-void list_history();
+void list_history(int n);
 void free_history();
 
 #endif
