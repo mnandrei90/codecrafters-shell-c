@@ -180,9 +180,16 @@ void builtin_history(const command *cmd) {
             last_n = (int)val;
         }
 
-        if (strcmp(cmd->args[1], "-r") == 0 && cmd->argc > 2) {
-            history_read(cmd->args[2]);
-            return;
+        if (cmd->argc > 2) {
+            if (strcmp(cmd->args[1], "-r") == 0) {
+                history_read(cmd->args[2]);
+                return;
+            }
+            if (strcmp(cmd->args[1], "-w") == 0) {
+                history_save(cmd->args[2]);
+                return;
+            }
+        
         }
     }
 

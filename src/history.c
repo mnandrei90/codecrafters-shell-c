@@ -54,7 +54,14 @@ void history_read(const char *filename) {
     read_history(filename);
 }
 
-void history_save(void) {
+void history_save(const char *filename) {
+    if (filename != NULL) {
+        write_history(filename);
+        history_truncate_file(filename, MAX_HISTORY);
+
+        return;
+    } 
+
     write_history(HISTORY_FILE);
     history_truncate_file(HISTORY_FILE, MAX_HISTORY);
 }
