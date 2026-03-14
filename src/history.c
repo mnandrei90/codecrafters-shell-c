@@ -1,17 +1,23 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <readline/readline.h>
 #include <readline/history.h>
 #include "history.h"
 
 static int inputs_added = 0;
+static char *hist_env;
 
 void history_init(void) {
     using_history();
     stifle_history(MAX_HISTORY);
+
+    hist_env = getenv("HISTFILE");
+    if (hist_env == NULL) {
+        return;
+    }
     
-    // Load history from file (ignore errors if file doesn't exist)
-    read_history(HISTORY_FILE);
+    read_history(hist_env);
 }
 
 void history_add(const char *input) {
@@ -71,10 +77,10 @@ void history_save(const char *filename, const char mode) {
     } 
 
     if (mode == 'w') {
-        write_history(HISTORY_FILE);
+        write_history(hist_env);
     } else if (mode == 'a') {
-        append_history(inputs_added, HISTORY_FILE);
+        append_history(inputs_added, hist_env);
     }
-    history_truncate_file(HISTORY_FILE, MAX_HISTORY);
+    history_truncate_file(hist_env, MAX_HISTORY);
     inputs_added = 0;
 }

@@ -2,7 +2,6 @@
 #define HISTORY_H
 
 #define MAX_HISTORY 1000
-#define HISTORY_FILE ".myshell_history"
 
 void history_init(void);
 void history_add(const char *input);
