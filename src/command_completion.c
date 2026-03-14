@@ -98,11 +98,9 @@ char *command_generator(const char *text, int state) {
 }
 
 char **command_completion(const char *text, int start, int end) {
-    // Don't use default filename completion
-    rl_attempted_completion_over = 1;
-
     // if completing the first word
     if (start == 0) {
+        rl_attempted_completion_over = 1;
         return rl_completion_matches(text, command_generator);
     }
 
