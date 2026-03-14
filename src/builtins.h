@@ -7,6 +7,7 @@
 typedef void (*builtin_func)(const command *cmd);
 typedef struct {
     const char *name;
+    bool executableInPipe;
     builtin_func exec;
 } builtint_entry ;
 

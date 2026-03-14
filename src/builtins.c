@@ -21,11 +21,11 @@
 #endif
 
 const builtint_entry BUILTIN_COMMANDS[] = {
-    {"exit", builtin_exit},
-    {"echo", builtin_echo},
-    {"type", builtin_type},
-    {"pwd", builtin_pwd},
-    {"cd", builtin_cd}
+    {"exit", false, builtin_exit},
+    {"echo", true, builtin_echo},
+    {"type", true, builtin_type},
+    {"pwd", true, builtin_pwd},
+    {"cd", false, builtin_cd}
 };
 const int BUILTIN_COMMANDS_COUNT = sizeof(BUILTIN_COMMANDS) / sizeof(BUILTIN_COMMANDS[0]);
 
@@ -102,6 +102,7 @@ void redirect_echo_stderr(const command *cmd) {
     printf("\n");
 
 }
+
 void builtin_echo(const command *cmd) {
     if (cmd->redirect_stdout_pos > -1) {
         redirect_echo_stdout(cmd);
@@ -118,6 +119,7 @@ void builtin_echo(const command *cmd) {
             printf("\n");
         }
     }
+    fflush(stdout); // needed for pipes
 }
 
 void builtin_type(const command *cmd) {

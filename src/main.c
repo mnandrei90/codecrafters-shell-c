@@ -6,7 +6,6 @@
 #include "command_pipeline.h"
 #include "executor.h"
 #include "utils.h"
-#include "command.h"
 
 int main(int argc, char *argv[]) {
     // Flush after every printf
@@ -24,7 +23,9 @@ int main(int argc, char *argv[]) {
         command_pipeline pipeline;
         init_pipeline(input, &pipeline);
 
-        // execute_command(&cmd);
+        if (execute_pipeline(&pipeline) == STATUS_ERROR) {
+            printf("Error executing the given commands\n");
+        }
 
         free_pipeline(&pipeline);
         free(input);

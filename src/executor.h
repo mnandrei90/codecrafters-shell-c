@@ -2,7 +2,8 @@
 #define EXECUTOR_H
 
 #include "command.h"
+#include "command_pipeline.h"
 
-return_status execute_command(const command *cmd);
+return_status execute_pipeline(const command_pipeline *pipeline);
 
 #endif
